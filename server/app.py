@@ -13,6 +13,8 @@ db = SQLAlchemy(app)
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text = db.Column(db.String, nullable=False)
+    description = db.Column(db.String, nullable=False)
+    category = db.Column(db.String, nullable=False)
     completed = db.Column(db.Boolean, default=False)
     createdAt = db.Column(db.DateTime, default= datetime.utcnow)
 
@@ -20,6 +22,8 @@ class Todo(db.Model):
         return {
             "id": self.id,
             "text": self.text,
+            "description": self.description,
+            "category": self.category,
             "completed": self.completed,
             "createdAt": self.createdAt.isoformat()
         }
@@ -40,14 +44,16 @@ def add_todo():
             }, 400
 
     text = data.get("text")
+    description = data.get("description")
+    category = data.get("category")
     completed = data.get("completed", False)
 
-    if not text:
+    if not text or not description or not category:
         return {
-            "message": "Text is required"
+            "message": "Text, description and category are all required"
             }, 400
 
-    new_todo = Todo(text=text, completed=completed)
+    new_todo = Todo(text=text, description=description, category=category, completed=completed)
     db.session.add(new_todo)
     db.session.commit()
 
@@ -88,6 +94,12 @@ def update_todo(id):
 
     if "text" in data:
         todo.text = data["text"]
+
+    if "description" in data:
+        todo.description = data["description"]
+
+    if "category" in data:
+        todo.category = data["category"]
 
     if "completed" in data:
         todo.completed = data["completed"]
